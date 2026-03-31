@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Happy Birthday, Commander</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy: #050d1a;
+    --deep: #070f20;
+    --imperial: #0a1628;
+    --blue-glow: #3a7bd5;
+    --thrawn-blue: #4e9af1;
+    --cold-white: #c8d8f0;
+    --gold: #c9a84c;
+    --red-eye: #cc2222;
+    --muted: #6a85a8;
+    --text: #aec4e8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: 'Crimson Text', serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  #cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--thrawn-blue);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform .1s;
+    box-shadow: 0 0 12px var(--thrawn-blue), 0 0 30px rgba(78,154,241,.4);
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 32px; height: 32px;
+    border: 1px solid rgba(78,154,241,.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all .15s ease;
+  }
+
+  /* ── STARFIELD ── */
+  #starfield {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--dur) ease-in-out infinite alternate;
+    opacity: var(--op);
+  }
+  @keyframes twinkle {
+    from { opacity: var(--op); transform: scale(1); }
+    to   { opacity: calc(var(--op) * .2); transform: scale(.6); }
+  }
+
+  /* ── INTRO SCREEN ── */
+  #intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+  }
+  #intro-logo {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(12px,2vw,18px);
+    letter-spacing: .6em;
+    color: var(--cold-white);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeInLogo 2s 1s ease forwards;
+  }
+  @keyframes fadeInLogo {
+    from { opacity: 0; filter: blur(8px); }
+    to   { opacity: 1; filter: blur(0); }
+  }
+  #intro-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(28px,5vw,56px);
+    font-weight: 900;
+    color: var(--cold-white);
+    letter-spacing: .12em;
+    text-align: center;
+    opacity: 0;
+    animation: fadeInLogo 2s 2s ease forwards;
+    text-shadow: 0 0 40px rgba(200,216,240,.4);
+  }
+  #intro-sub {
+    font-family: 'Crimson Text', serif;
+    font-size: clamp(13px,1.8vw,17px);
+    color: var(--muted);
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeInLogo 2s 3s ease forwards;
+  }
+  #begin-btn {
+    margin-top: 24px;
+    padding: 14px 48px;
+    background: transparent;
+    border: 1px solid var(--thrawn-blue);
+    color: var(--thrawn-blue);
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: .4em;
+    text-transform: uppercase;
+    cursor: none;
+    opacity: 0;
+    animation: fadeInLogo 1.5s 4.5s ease forwards;
+    transition: all .3s;
+    position: relative;
+    overflow: hidden;
+  }
+  #begin-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--thrawn-blue);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .4s ease;
+    z-index: -1;
+  }
+  #begin-btn:hover::before { transform: scaleX(1); }
+  #begin-btn:hover { color: var(--navy); }
+
+  /* ── CRAWL ── */
+  #crawl-wrapper {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: #000;
+    display: none;
+    perspective: 500px;
+    overflow: hidden;
+  }
+  #crawl-wrapper.active { display: block; }
+  #crawl-fade-top {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 30%;
+    background: linear-gradient(to bottom, #000 40%, transparent);
+    z-index: 2;
+    pointer-events: none;
+  }
+  #crawl {
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%) rotateX(22deg);
+    transform-origin: bottom center;
+    width: min(700px, 90%);
+    animation: crawlMove 60s linear forwards;
+    padding-bottom: 100px;
+  }
+  @keyframes crawlMove {
+    from { bottom: -120%; }
+    to   { bottom: 130%; }
+  }
+  .crawl-ep {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(12px,2vw,16px);
+    letter-spacing: .4em;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .crawl-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(22px,4vw,42px);
+    font-weight: 900;
+    color: var(--cold-white);
+    text-align: center;
+    line-height: 1.2;
+    margin-bottom: 40px;
+    text-shadow: 0 0 30px rgba(200,216,240,.5);
+  }
+  .crawl-body {
+    font-family: 'Crimson Text', serif;
+    font-size: clamp(14px,2.2vw,21px);
+    color: var(--gold);
+    text-align: justify;
+    line-height: 1.85;
+    margin-bottom: 24px;
+  }
+  #skip-crawl {
+    position: fixed;
+    bottom: 40px; right: 40px;
+    z-index: 95;
+    background: transparent;
+    border: 1px solid var(--muted);
+    color: var(--muted);
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: .3em;
+    padding: 10px 22px;
+    cursor: none;
+    transition: all .3s;
+    display: none;
+  }
+  #skip-crawl:hover { border-color: var(--thrawn-blue); color: var(--thrawn-blue); }
+  #crawl-wrapper.active ~ #skip-crawl { display: block; }
+
+  /* ── MAIN SITE ── */
+  #site {
+    display: none;
+    position: relative;
+    z-index: 1;
+  }
+  #site.visible { display: block; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    text-align: center;
+    padding: 40px 20px;
+    overflow: hidden;
+  }
+  .hero-line {
+    width: 1px;
+    height: 80px;
+    background: linear-gradient(to bottom, transparent, var(--thrawn-blue));
+    margin: 0 auto 32px;
+    opacity: 0;
+    transform: scaleY(0);
+    animation: lineGrow .8s .3s ease forwards;
+    transform-origin: top;
+  }
+  @keyframes lineGrow {
+    to { opacity: 1; transform: scaleY(1); }
+  }
+  .hero-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(10px,1.4vw,12px);
+    letter-spacing: .6em;
+    color: var(--thrawn-blue);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: riseUp .8s .5s ease forwards;
+  }
+  .hero-name {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(36px,8vw,96px);
+    font-weight: 900;
+    color: var(--cold-white);
+    letter-spacing: .08em;
+    line-height: 1;
+    margin-bottom: 12px;
+    opacity: 0;
+    animation: riseUp .8s .7s ease forwards;
+    text-shadow: 0 0 60px rgba(78,154,241,.35), 0 0 120px rgba(78,154,241,.15);
+  }
+  .hero-birthday {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(13px,2vw,18px);
+    letter-spacing: .4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: riseUp .8s .9s ease forwards;
+  }
+  .hero-divider {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: riseUp .8s 1.1s ease forwards;
+  }
+  .hero-divider span {
+    width: 80px; height: 1px;
+    background: linear-gradient(to right, transparent, var(--muted));
+  }
+  .hero-divider span:last-child {
+    background: linear-gradient(to left, transparent, var(--muted));
+  }
+  .hero-divider i { color: var(--thrawn-blue); font-size: 8px; }
+  .hero-quote {
+    font-family: 'Crimson Text', serif;
+    font-size: clamp(14px,2vw,19px);
+    font-style: italic;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.8;
+    opacity: 0;
+    animation: riseUp .8s 1.3s ease forwards;
+  }
+  @keyframes riseUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Thrawn portrait glow orb */
+  .thrawn-orb {
+    position: absolute;
+    right: -80px; top: 50%;
+    transform: translateY(-50%);
+    width: min(380px, 45vw);
+    opacity: .08;
+    pointer-events: none;
+  }
+  .thrawn-orb svg { width: 100%; }
+  
+  /* ─── SHOOTING STARS ─── */
+    .shooting-star {
+      position: absolute;
+      width: 120px; height: 2px;
+      background: linear-gradient(to right, transparent, white, transparent);
+      border-radius: 2px;
+      animation: shoot var(--shoot-dur, 1.5s) var(--shoot-delay, 0s) infinite linear;
+      opacity: 0;
+    }
+    @keyframes shoot {
+      0%   { opacity: 0; transform: translateX(0) translateY(0) rotate(-30deg); }
+      10%  { opacity: 1; }
+      80%  { opacity: 0.6; }
+      100% { opacity: 0; transform: translateX(600px) translateY(300px) rotate(-30deg); }
+    }
+
+  /* ── SECTIONS SHARED ── */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 100px 24px;
+  }
+  .section-inner {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: .6em;
+    color: var(--thrawn-blue);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 32px; height: 1px;
+    background: var(--thrawn-blue);
+  }
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(24px,4vw,42px);
+    font-weight: 700;
+    color: var(--cold-white);
+    line-height: 1.2;
+    margin-bottom: 40px;
+  }
+
+  /* ── IMPERIAL DIVIDER ── */
+  .imperial-divider {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 0 24px;
+  }
+  .imp-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(78,154,241,.3), transparent);
+  }
+  .imp-cog {
+    width: 20px; height: 20px;
+    border: 1px solid rgba(78,154,241,.4);
+    transform: rotate(45deg);
+    animation: rotateCog 12s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes rotateCog { to { transform: rotate(405deg); } }
+
+  /* ── THRAWN SECTION ── */
+  #thrawn-section .thrawn-card {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 48px;
+    align-items: center;
+    background: rgba(10,22,40,.7);
+    border: 1px solid rgba(78,154,241,.15);
+    padding: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  #thrawn-section .thrawn-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--thrawn-blue), transparent);
+  }
+  .thrawn-sigil {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .thrawn-sigil svg {
+    width: 160px;
+    filter: drop-shadow(0 0 20px rgba(78,154,241,.6));
+    animation: breathe 4s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%,100% { filter: drop-shadow(0 0 20px rgba(78,154,241,.6)); transform: scale(1); }
+    50%      { filter: drop-shadow(0 0 40px rgba(78,154,241,.9)); transform: scale(1.04); }
+  }
+  .thrawn-info h3 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(18px,3vw,28px);
+    color: var(--cold-white);
+    margin-bottom: 8px;
+    letter-spacing: .1em;
+  }
+  .thrawn-info .rank {
+    font-size: 12px;
+    letter-spacing: .4em;
+    color: var(--thrawn-blue);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .thrawn-info p {
+    font-size: clamp(14px,1.8vw,17px);
+    color: var(--muted);
+    line-height: 1.9;
+    margin-bottom: 16px;
+  }
+  .thrawn-stats {
+    display: flex;
+    gap: 32px;
+    margin-top: 24px;
+  }
+  .t-stat { text-align: center; }
+  .t-stat .val {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    color: var(--thrawn-blue);
+    display: block;
+  }
+  .t-stat .lbl {
+    font-size: 11px;
+    letter-spacing: .3em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  @media(max-width:640px) {
+    #thrawn-section .thrawn-card { grid-template-columns: 1fr; }
+  }
+
+  /* ── ATTACHMENT SECTION ── */
+  #attachment {
+    text-align: center;
+  }
+  .attachment-container {
+    position: relative;
+    display: inline-block;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .attachment-quote-box {
+    background: rgba(10,22,40,.8);
+    border: 1px solid rgba(78,154,241,.2);
+    padding: 64px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .attachment-quote-box::before,
+  .attachment-quote-box::after {
+    content: '';
+    position: absolute;
+    width: 60px; height: 60px;
+    border-color: var(--thrawn-blue);
+    border-style: solid;
+    opacity: .4;
+  }
+  .attachment-quote-box::before { top: 12px; left: 12px; border-width: 1px 0 0 1px; }
+  .attachment-quote-box::after  { bottom: 12px; right: 12px; border-width: 0 1px 1px 0; }
+  .big-quote-mark {
+    font-family: 'Cinzel', serif;
+    font-size: 120px;
+    line-height: 0;
+    color: rgba(78,154,241,.1);
+    position: absolute;
+    top: 60px; left: 30px;
+    pointer-events: none;
+    user-select: none;
+  }
+  .main-quote {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(16px,2.5vw,24px);
+    font-weight: 700;
+    color: var(--cold-white);
+    line-height: 1.6;
+    margin-bottom: 24px;
+    position: relative;
+    letter-spacing: .04em;
+  }
+  .quote-source {
+    font-size: 12px;
+    letter-spacing: .5em;
+    color: var(--thrawn-blue);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+  .attachment-msg {
+    font-family: 'Crimson Text', serif;
+    font-size: clamp(15px,2vw,18px);
+    font-style: italic;
+    color: var(--muted);
+    line-height: 1.9;
+    position: relative;
+  }
+  .attachment-msg strong {
+    color: var(--cold-white);
+    font-style: normal;
+    font-weight: 600;
+  }
+  /* Force aura bg */
+  .force-bg {
+    position: absolute;
+    inset: -100px;
+    background: radial-gradient(ellipse at 50% 50%, rgba(78,154,241,.06) 0%, transparent 70%);
+    pointer-events: none;
+    animation: forcePulse 6s ease-in-out infinite;
+  }
+  @keyframes forcePulse {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.15); opacity: .6; }
+  }
+
+  /* ── BIRTHDAY MESSAGE ── */
+  #birthday {
+    text-align: center;
+  }
+  .bday-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+    margin-top: 40px;
+  }
+  .bday-card {
+    background: rgba(10,22,40,.6);
+    border: 1px solid rgba(78,154,241,.12);
+    padding: 36px 24px;
+    transition: all .4s;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  .bday-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity .6s ease, transform .6s ease, border-color .4s, box-shadow .4s;
+  }
+  .bday-card:hover {
+    border-color: rgba(78,154,241,.4);
+    box-shadow: 0 0 40px rgba(78,154,241,.1);
+    transform: translateY(-4px) !important;
+  }
+  .bday-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, transparent, var(--thrawn-blue), transparent);
+    transform: scaleX(0);
+    transition: transform .4s;
+  }
+  .bday-card:hover::after { transform: scaleX(1); }
+  .card-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+    display: block;
+    filter: drop-shadow(0 0 8px rgba(78,154,241,.6));
+  }
+  .card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    color: var(--cold-white);
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .card-text {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  /* ── GRAND FINALE ── */
+  #finale {
+    text-align: center;
+    padding-bottom: 140px;
+  }
+  .finale-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(32px,6vw,72px);
+    font-weight: 900;
+    color: var(--cold-white);
+    letter-spacing: .1em;
+    margin-bottom: 24px;
+    text-shadow: 0 0 80px rgba(78,154,241,.4);
+    line-height: 1.2;
+  }
+  .finale-sub {
+    font-size: clamp(14px,2vw,18px);
+    color: var(--muted);
+    font-style: italic;
+    max-width: 480px;
+    margin: 0 auto 48px;
+    line-height: 1.9;
+  }
+  .finale-btn {
+    padding: 16px 52px;
+    background: transparent;
+    border: 1px solid var(--thrawn-blue);
+    color: var(--thrawn-blue);
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: .4em;
+    text-transform: uppercase;
+    cursor: none;
+    position: relative;
+    overflow: hidden;
+    transition: color .4s;
+  }
+  .finale-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--thrawn-blue);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .4s;
+    z-index: -1;
+  }
+  .finale-btn:hover::before { transform: scaleX(1); }
+  .finale-btn:hover { color: var(--navy); }
+
+ /* Confetti */
+  .confetto {
+    position: fixed;
+    width: 8px; height: 8px;
+    pointer-events: none;
+    z-index: 9997;
+    animation: confettiFall var(--cf-dur) ease-in forwards;
+    border-radius: var(--cf-r);
+  }
+  @keyframes confettiFall {
+    0%   { transform: translate(0,0) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--cf-x), var(--cf-y)) rotate(720deg); opacity: 0; }
+  }
+  
+  
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 32px;
+    font-size: 11px;
+    letter-spacing: .3em;
+    color: rgba(106,133,168,.4);
+    font-family: 'Cinzel', serif;
+    text-transform: uppercase;
+    border-top: 1px solid rgba(78,154,241,.06);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .reveal.in-view {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  /* stagger */
+  .reveal-delay-1 { transition-delay: .15s; }
+  .reveal-delay-2 { transition-delay: .3s; }
+  .reveal-delay-3 { transition-delay: .45s; }
+
+  /* Imperial grid texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(78,154,241,.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(78,154,241,.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- STARFIELD -->
+<div id="starfield"></div>
+
+<!-- ══ INTRO SCREEN ══ -->
+<div id="intro">
+  <div id="intro-logo">TWENTY ONE YEARS AGO IN A GALAXY FAR, FAR AWAY NAZIM WAS BORN... </div>
+  <div id="intro-title">HAPPY BIRTHDAY,<br>NAZIM</div>
+  <div id="intro-sub">A Tribute in the Imperial Tradition</div>
+  <button id="begin-btn" onclick="startCrawl()"> ▶&nbsp; ▶ &nbsp;▶ </button>
+</div>
+
+<!-- ══ OPENING CRAWL ══ -->
+<div id="crawl-wrapper">
+  <div id="crawl-fade-top"></div>
+  <div id="crawl">
+    <p class="crawl-ep">Episode XXI</p>
+    <h2 class="crawl-title">HAPPY BIRTHDAY,<br>MEILLEUR ENNEMI</h2>
+    <p class="crawl-body">
+      A galaxy far, far away pauses its eternal war to honour one of its finest minds.
+      A warrior, a strategist, a connoisseur of art — and, above all, a loyal friend.
+    </p>
+    <p class="crawl-body">
+      On this most auspicious rotation of his home planet, the Imperial Star Destroyer
+      <em>Chimaera</em> lowers its turbolasers in salute. Grand Admiral Thrawn himself
+      would approve of such discipline — and such loyalty.
+    </p>
+    <p class="crawl-body">
+      It is said that a Jedi must not form attachments. Yet it takes great strength
+      to heed that wisdom. The Force does not forget those who walk its harder path
+      with courage and clarity.
+    </p>
+    <p class="crawl-body">
+      Today the galaxy celebrates you. May your year ahead be as calculated,
+      brilliant, and inevitable as a Thrawn tactical masterstroke.
+    </p>
+    <p class="crawl-body" style="text-align:center; letter-spacing:.3em;">
+      — THE EMPIRE SENDS ITS REGARDS —
+    </p>
+  </div>
+</div>
+<button id="skip-crawl" onclick="endCrawl()">▶▶▶</button>
+
+<!-- ══ MAIN SITE ══ -->
+<div id="site">
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="thrawn-orb">
+      <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="200" cy="200" r="180" stroke="#4e9af1" stroke-width=".5"/>
+        <circle cx="200" cy="200" r="140" stroke="#4e9af1" stroke-width=".3"/>
+        <circle cx="200" cy="200" r="100" stroke="#4e9af1" stroke-width=".5"/>
+        <circle cx="200" cy="200" r="60"  fill="rgba(78,154,241,.15)"/>
+        <line x1="20" y1="200" x2="380" y2="200" stroke="#4e9af1" stroke-width=".3"/>
+        <line x1="200" y1="20" x2="200" y2="380" stroke="#4e9af1" stroke-width=".3"/>
+        <polygon points="200,80 215,185 320,200 215,215 200,320 185,215 80,200 185,185" fill="rgba(78,154,241,.25)" stroke="#4e9af1" stroke-width=".8"/>
+      </svg>
+    </div>
+    <div class="hero-line"></div>
+    <p class="hero-eyebrow">Galactic Empire · Classified Transmission</p>
+    <h1 class="hero-name">YOUR BIRTHDAY IT IS...<br>OLD YOU HAVE BECOME </h1>
+   <!-- <p class="hero-birthday">Commander of the Force · Year Uncounted</p>-->
+    <div class="hero-divider">
+      <span></span><i>✦</i><span></span>
+    </div>
+    <p class="hero-quote">"There are things in the universe that simply are and cannot be explained."<br>— Grand Admiral Thrawn</p>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="imperial-divider">
+    <div class="imp-line"></div>
+    <div class="imp-cog"></div>
+    <div class="imp-line"></div>
+  </div>
+
+  <!-- THRAWN SECTION 
+  <section id="thrawn-section">
+    <div class="section-inner">
+      <p class="section-label reveal">Your Favourite Character</p>
+      <h2 class="section-title reveal reveal-delay-1">Grand Admiral Thrawn</h2>
+
+      <div class="thrawn-card reveal reveal-delay-2">
+        <div class="thrawn-sigil">
+          <!-- Imperial Cog / Thrawn Symbol 
+          <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="100" r="90" stroke="#4e9af1" stroke-width="1"/>
+            <circle cx="100" cy="100" r="70" stroke="#4e9af1" stroke-width=".5"/>
+            <circle cx="100" cy="100" r="30" fill="rgba(78,154,241,.2)" stroke="#4e9af1" stroke-width="1"/>
+            <!-- Outer teeth 
+            <polygon points="100,10 107,35 93,35" fill="#4e9af1"/>
+            <polygon points="100,190 107,165 93,165" fill="#4e9af1"/>
+            <polygon points="10,100 35,107 35,93" fill="#4e9af1"/>
+            <polygon points="190,100 165,107 165,93" fill="#4e9af1"/>
+            <polygon points="29,29 47,52 28,53" fill="#4e9af1"/>
+            <polygon points="171,29 153,52 172,53" fill="#4e9af1"/>
+            <polygon points="29,171 47,148 28,147" fill="#4e9af1"/>
+            <polygon points="171,171 153,148 172,147" fill="#4e9af1"/>
+            <!-- inner cross 
+            <line x1="100" y1="30" x2="100" y2="170" stroke="#4e9af1" stroke-width=".6" opacity=".4"/>
+            <line x1="30" y1="100" x2="170" y2="100" stroke="#4e9af1" stroke-width=".6" opacity=".4"/>
+            <!-- Red eyes dots 
+            <circle cx="88" cy="95" r="4" fill="#cc2222" opacity=".9"/>
+            <circle cx="112" cy="95" r="4" fill="#cc2222" opacity=".9"/>
+          </svg>
+        </div>
+        <div class="thrawn-info">
+          <h3>Mitth'raw'nuruodo</h3>
+          <p class="rank">Grand Admiral · Galactic Empire · Chiss Ascendancy</p>
+          <p>
+            The greatest military mind the galaxy has ever seen. Thrawn does not merely
+            defeat his enemies — he understands them through their <em>art</em>,
+            predicts their every move, and turns their strengths into weaknesses.
+          </p>
+          <p>
+            Like you, he approaches every challenge with cold precision and an unshakeable
+            belief that intelligence defeats brute force. Every time.
+          </p>
+          <div class="thrawn-stats">
+            <div class="t-stat">
+              <span class="val">∞</span>
+              <span class="lbl">IQ</span>
+            </div>
+            <div class="t-stat">
+              <span class="val">0</span>
+              <span class="lbl">Losses*</span>
+            </div>
+            <div class="t-stat">
+              <span class="val">♟</span>
+              <span class="lbl">Strategy</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thrawn Quote 
+      <blockquote style="margin-top:32px; border-left:2px solid rgba(78,154,241,.3); padding:20px 32px; font-size:clamp(14px,2vw,18px); font-style:italic; color:var(--muted); line-height:1.9;" class="reveal reveal-delay-3">
+        "I study the art of every species I encounter. It tells me everything I need to know — their history, their philosophy, their strengths and weaknesses."
+        <span style="display:block;margin-top:12px;font-size:12px;letter-spacing:.4em;color:var(--thrawn-blue);font-style:normal;">— Grand Admiral Thrawn</span>
+      </blockquote>
+    </div>
+  </section>-->
+
+  <!-- DIVIDER -->
+  <div class="imperial-divider">
+    <div class="imp-line"></div>
+    <div class="imp-cog"></div>
+    <div class="imp-line"></div>
+  </div>
+  
+  <!-- BIRTHDAY CARDS -->
+  <section id="birthday">
+    <div class="section-inner">
+      <p class="section-label reveal" style="justify-content:center;">Imperial Holonet Transmission</p>
+      <h2 class="section-title reveal reveal-delay-1" style="text-align:center;">Birthday Orders, Issued by the Empire</h2>
+
+      <div class="bday-cards">
+        <div class="bday-card">
+          <span class="card-icon">📚</span>
+          <p class="card-title">Book Eater</p>
+          <p class="card-text">You will absorb every detail, every nuance.
+If there is meaning hidden within the text, you will uncover it.</p>
+        </div>
+        <div class="bday-card">
+          <span class="card-icon">🔵</span>
+          <p class="card-title">Chiss Clarity</p>
+          <p class="card-text">Like Thrawn, you see three moves ahead. This year, trust that strategic mind of yours.</p>
+        </div>
+        <div class="bday-card">
+          <span class="card-icon">🌌</span>
+          <p class="card-title">The Force Ahead</p>
+          <p class="card-text">The universe is infinite and full of new systems to explore. This is only the beginning.</p>
+        </div>
+        <div class="bday-card">
+          <span class="card-icon">🎂</span>
+          <p class="card-title">This Day</p>
+          <p class="card-text">Forget the past mission. Today the whole galaxy belongs to you. Happy Birthday, Nazim .</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- DIVIDER -->
+  <div class="imperial-divider">
+    <div class="imp-line"></div>
+    <div class="imp-cog"></div>
+    <div class="imp-line"></div>
+  </div>
+
+  <!-- ATTACHMENT SECTION -->
+  <section id="attachment">
+    <div class="section-inner" style="text-align:center;">
+      <p class="section-label reveal" style="justify-content:center;">A Message From The Council</p>
+      <h2 class="section-title reveal reveal-delay-1">Words of the Force</h2>
+
+      <div class="attachment-container reveal reveal-delay-2">
+        <div class="force-bg"></div>
+        <div class="attachment-quote-box">
+          <span class="big-quote-mark">"</span>
+          <p class="main-quote">
+            "A Jedi shall not know anger,<br>
+            nor hatred, nor love."
+          </p>
+          <p class="quote-source">— The Jedi Code</p>
+
+         <!-- <p class="attachment-msg">
+            They said it to protect you — not to punish you.<br><br>
+            <strong>Letting go</strong> is not weakness. It is the most powerful thing a Jedi ever does.
+            The Force does not ask you to feel nothing — it asks you to carry your feelings
+            <strong>without being owned by them.</strong>
+          </p>-->
+        </div>
+      </div>
+
+      <!-- secondary quote -->
+      <div style="margin-top:48px; max-width:600px; margin-left:auto; margin-right:auto;" class="reveal reveal-delay-1">
+        <p style="font-family:'Cinzel',serif; font-size:clamp(14px,2.2vw,20px); color:var(--cold-white); letter-spacing:.04em; line-height:1.7; margin-bottom:16px;">
+          "The fear of loss is a path to the dark side."
+        </p>
+        <p style="font-size:12px; letter-spacing:.4em; color:var(--thrawn-blue); text-transform:uppercase;">— Master Yoda</p>
+        <p style="margin-top:24px; font-size:clamp(14px,1.8vw,17px); color:var(--muted); font-style:italic; line-height:1.9;">
+          Even Thrawn — cold, logical, unattached — understood that clarity of mind
+          is your greatest weapon. <strong style="color:var(--cold-white); font-style:Bodoni;">She was a chapter, not the whole story.</strong>
+          The next chapter belongs entirely to you.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="imperial-divider">
+    <div class="imp-line"></div>
+    <div class="imp-cog"></div>
+    <div class="imp-line"></div>
+  </div>
+
+ <!-- <!-- BIRTHDAY CARDS 
+  <section id="birthday">
+    <div class="section-inner">
+      <p class="section-label reveal" style="justify-content:center;">Imperial Holonet Transmission</p>
+      <h2 class="section-title reveal reveal-delay-1" style="text-align:center;">Birthday Orders, Issued by the Empire</h2>
+
+      <div class="bday-cards">
+        <div class="bday-card">
+          <span class="card-icon">📚</span>
+          <p class="card-title">Book Eater</p>
+          <p class="card-text">You will absorb every detail, every nuance.
+If there is meaning hidden within the text, you will uncover it.</p>
+        </div>
+        <div class="bday-card">
+          <span class="card-icon">🔵</span>
+          <p class="card-title">Chiss Clarity</p>
+          <p class="card-text">Like Thrawn, you see three moves ahead. This year, trust that strategic mind of yours.</p>
+        </div>
+        <div class="bday-card">
+          <span class="card-icon">🌌</span>
+          <p class="card-title">The Force Ahead</p>
+          <p class="card-text">The universe is infinite and full of new systems to explore. This is only the beginning.</p>
+        </div>
+        <div class="bday-card">
+          <span class="card-icon">🎂</span>
+          <p class="card-title">This Day</p>
+          <p class="card-text">Forget the past mission. Today the whole galaxy belongs to you. Happy Birthday, Nazim .</p>
+        </div>
+      </div>
+    </div>
+  </section>-->
+
+  <!-- FINALE -->
+  <section id="finale">
+    <div class="section-inner">
+      <h2 class="finale-title reveal">May The Force<br>Be With You</h2>
+      <p class="finale-sub reveal reveal-delay-1">
+        ON THIS VERY SPECIAL DAY AND ALWAYS 
+      </p>
+     <button class="finale-btn reveal reveal-delay-2" onclick="burst()">
+	 
+        🎉 &nbsp; Fire The Turbolasers
+      </button>
+    </div>
+  </section>
+
+  <footer>
+    &copy; Galactic Empire · Classified Birthday Transmission · Long Live The Commander
+  </footer>
+
+</div><!-- end #site -->
+
+<script>
+  // ─── FRIEND NAME (EDIT THIS!) ───────────────────
+  const FRIEND_NAME = "Commander"; // 👈 Put your friend's name here
+  // ────────────────────────────────────────────────
+
+  /* ── CURSOR ── */
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx=0, my=0, rx=0, ry=0;
+  document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+  (function cursorLoop() {
+    cur.style.left = mx+'px'; cur.style.top = my+'px';
+    rx += (mx-rx)*.12; ry += (my-ry)*.12;
+    ring.style.left = rx+'px'; ring.style.top = ry+'px';
+    requestAnimationFrame(cursorLoop);
+  })();
+
+ /*── STARFIELD ── 
+  const sf = document.getElementById('starfield');
+  for(let i=0;i<220;i++){
+    const s = document.createElement('div');
+    s.className='star';
+    const sz = Math.random()*2+.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--dur:${2+Math.random()*4}s;--op:${.2+Math.random()*.7};animation-delay:${Math.random()*6}s`;
+    sf.appendChild(s);
+  }*/
+   const starfield = document.getElementById('starfield');
+    function createStars() {
+      for (let i = 0; i < 220; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        const size = Math.random() * 2.5 + 0.5;
+        s.style.cssText = `
+          left: ${Math.random()*100}%;
+          top:  ${Math.random()*100}%;
+          width: ${size}px;
+          height: ${size}px;
+          --dur: ${2 + Math.random()*4}s;
+          --delay: ${Math.random()*5}s;
+          --min-op: ${0.1 + Math.random()*0.3};
+          opacity: 0.3;
+        `;
+        starfield.appendChild(s);
+      }
+      for (let i = 0; i < 6; i++) {
+        const ss = document.createElement('div');
+        ss.className = 'shooting-star';
+        ss.style.cssText = `
+          left: ${Math.random()*60}%;
+          top:  ${Math.random()*50}%;
+          --shoot-dur: ${1.2 + Math.random()*1.5}s;
+          --shoot-delay: ${i*2.5 + Math.random()*4}s;
+        `;
+        starfield.appendChild(ss);
+      }
+    }
+    createStars();
+
+  /* ── INTRO → CRAWL ── */
+  function startCrawl() {
+    document.getElementById('intro').style.transition='opacity 1s';
+    document.getElementById('intro').style.opacity='0';
+    setTimeout(()=>{
+      document.getElementById('intro').style.display='none';
+      document.getElementById('crawl-wrapper').classList.add('active');
+    }, 1000);
+    // auto end crawl after 62s
+    setTimeout(endCrawl, 62000);
+  }
+
+  function endCrawl(){
+    const cw = document.getElementById('crawl-wrapper');
+    cw.style.transition='opacity 1.5s';
+    cw.style.opacity='0';
+    document.getElementById('skip-crawl').style.display='none';
+    setTimeout(()=>{
+      cw.style.display='none';
+      document.getElementById('site').classList.add('visible');
+      initScrollReveal();
+    }, 1500);
+  }
+
+  /* ── SCROLL REVEAL ── */
+  function initScrollReveal(){
+    const items = document.querySelectorAll('.reveal, .bday-card');
+    const obs = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          e.target.classList.add('in-view','visible');
+          obs.unobserve(e.target);
+        }
+      });
+    },{threshold:.15});
+    items.forEach(el=>obs.observe(el));
+  }
+
+  /* ── CONFETTI BURST ── */
+  const COLORS = ['#4e9af1','#c9a84c','#c8d8f0','#cc2222','#ffffff','#3a7bd5'];
+  function burst(){
+    for(let i=0;i<120;i++){
+      const c = document.createElement('div');
+      c.className='confetto';
+      const x = (Math.random()-0.5)*900;
+      const y = -(300+Math.random()*500);
+      c.style.cssText=`
+        left:${Math.random()*100}vw;
+        top:60vh;
+        background:${COLORS[Math.floor(Math.random()*COLORS.length)]};
+        --cf-x:${x}px; --cf-y:${y}px;
+        --cf-dur:${1+Math.random()*2}s;
+        --cf-r:${Math.random()>.5?'0':'50%'};
+        animation-delay:${Math.random()*.5}s;
+      `;
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(), 3500);
+    }
+  }
+
+  // Small confetti on load after site appears
+  document.getElementById('site').addEventListener('transitionend',()=>{
+    setTimeout(burst, 600);
+  }, {once:true});
+</script>
+</body>
+</html>
